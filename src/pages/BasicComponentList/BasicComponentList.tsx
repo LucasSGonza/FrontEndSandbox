@@ -24,9 +24,10 @@ const BasicItem = ({ title, index, moveItem }: BasicItemComponentProps) => {
   return (
     <ListItem
       sx={{
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "space-between",
         bgcolor: "lightgray",
-        p: 2,
-        mb: 1,
         borderRadius: 1,
       }}
     >
@@ -48,12 +49,13 @@ const BasicItem = ({ title, index, moveItem }: BasicItemComponentProps) => {
 export const BasicComponentList = () => {
   const [items, setItems] = useState<BasicItemProps[]>([]);
   const [textFieldValue, setTextFieldValue] = useState<string>("");
+  const [errorText, setErrorText] = useState<string>("");
 
   const newItem = () => {
     const trimmedTitle = textFieldValue.trim();
 
     if (!trimmedTitle) {
-      alert("Por favor, insira um título válido.");
+      setErrorText("Por favor, insira um título válido.");
       return;
     }
 
@@ -62,8 +64,12 @@ export const BasicComponentList = () => {
       title: trimmedTitle,
     };
 
-    setItems([...items, newItem]);
+    setItems((prev) => {
+      return [...prev, newItem];
+    });
+
     setTextFieldValue("");
+    setErrorText("");
   };
 
   const moveItem = (index: number, newPosition: number) => {
@@ -91,32 +97,61 @@ export const BasicComponentList = () => {
   return (
     <Box
       sx={{
-        bgcolor: "#32f019",
-        p: 2,
+        display: "flex",
+        flexDirection: "column",
+        gap: "24px",
+        bgcolor: "grey",
+        padding: "4px",
         borderRadius: 1,
-        width: "100%",
-        maxWidth: 600,
-        margin: "0 auto",
       }}
     >
-      <TextField
-        label="Title"
-        value={textFieldValue}
-        onChange={(e) => setTextFieldValue(e.target.value)}
-      />
-      <Button variant="contained" onClick={newItem}>
-        Novo item
-      </Button>
-      <List sx={{ display: "flex", flexDirection: "column", gap: 1, mt: 2 }}>
-        {items.map((item, index) => (
-          <BasicItem
-            {...item}
-            key={`basic-item-${item.id}`}
-            index={index}
-            moveItem={moveItem}
+      <h2>1 - Basic Component List</h2>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          width: "100%",
+          p: "4px",
+          borderRadius: 1,
+          bgcolor: "#32f019",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: "4px",
+          }}
+        >
+          <TextField
+            label="Title"
+            value={textFieldValue}
+            error={errorText.trim() != ""}
+            helperText={errorText}
+            variant="filled"
+            onChange={(e) => {
+              setTextFieldValue(e.target.value);
+              setErrorText("");
+            }}
           />
-        ))}
-      </List>
+          <Button variant="contained" onClick={newItem}>
+            Novo item
+          </Button>
+        </Box>
+        <List sx={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          {items.map((item, index) => (
+            <BasicItem
+              {...item}
+              key={`basic-item-${item.id}`}
+              index={index}
+              moveItem={moveItem}
+            />
+          ))}
+        </List>
+      </Box>
     </Box>
   );
 };
